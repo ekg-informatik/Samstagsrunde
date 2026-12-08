@@ -8,12 +8,16 @@ const app=$h("#app");
 document.body.classList.toggle("hell",localStorage.getItem("runde-hell")==="1");
 
 /* ---------- Folien aus den Bausteinen ---------- */
+function folienText(x){const b=x.b;return [b.titel,b.text,b.f,...(b.a||[]),...(b.hinweise||[]),...(b.szene||[]),...(b.gespraech||[]),b.aufloesung?.text,b.wer?.satz,
+  ...(b.karten||[]).flatMap(k=>[k.kopf,k.text,k.zitat,k.frage,k.quelle]),x.q?.f,...(x.q?.a||[]),x.q?.info,b.satz,b.aufgabe].filter(Boolean).join(" ")}
+function wortKartenVerteilen(ab,folien){const w=ab.woerter||{},schon=new Set();
+  folien.forEach(x=>{const t=folienText(x).toLowerCase();x.woerter=Object.keys(w).filter(k=>!schon.has(k)&&t.includes(k.toLowerCase()));x.woerter.forEach(k=>schon.add(k))})}
 function folienBauen(ab){const f=[];let wbN=ab.bloecke.filter(b=>b.art==="werbinich").length,wb=0;
   ab.bloecke.forEach(b=>{
     if(b.art==="quiz"){b.fragen.forEach((q,i)=>f.push({art:"quiz",b,q,nr:i,von:b.fragen.length}));f.push({art:"rangliste",b:{titel:"Endstand nach dem Quiz"}})}
     else if(b.art==="werbinich")f.push({art:"werbinich",b,nr:wb++,von:wbN});
     else f.push({art:b.art,b})});
-  return f}
+  wortKartenVerteilen(ab,f);return f}
 const TEILE={
   titel:()=>["zeigen"],umfrage:()=>["offen","ergebnis"],wort:()=>["offen","zu"],
   impuls:f=>f.b.karten.map((_,i)=>"karte"+i),werbinich:()=>["offen","loesung"],
@@ -80,6 +84,8 @@ async function abfragen(){if(unterwegs)return;unterwegs=true;
 
 /* Was die Handys sehen sollen */
 function inhaltFuer(){const f=folie(),t=teil();if(!f)return null;const b=f.b,o={teil:t,art:f.art};
+  if(f.woerter?.length)o.woerter=f.woerter.map(k=>[k,L.abend.woerter[k]]);
+  if(L.bereit)return Object.assign(o,{teil:"bereit",nr:f.nr,von:f.von,titel:f.art==="quiz"?(b.titel||"Quiz"):"Wer bin ich?"});
   switch(f.art){
     case"titel":Object.assign(o,{titel:b.titel,text:b.text});break;
     case"umfrage":Object.assign(o,{f:b.f,a:b.a},t==="ergebnis"?{danach:b.danach}:{});break;
@@ -93,6 +99,7 @@ function inhaltFuer(){const f=folie(),t=teil();if(!f)return null;const b=f.b,o={
     case"abschluss":Object.assign(o,{kopf:b.kopf,satz:b.satz,arabisch:b.arabisch,quelle:b.quelle,aufgabe:b.aufgabe});break;
     case"gespraech":{const k=b.karten[L.ti];Object.assign(o,{titel:b.titel,frage:k.frage,text:k.text,hilfe:b.hilfe!==false});break}
     case"hilfe":Object.assign(o,{});break}
+  if(o.woerter){const t=JSON.stringify({...o,woerter:0}).toLowerCase();o.woerter=o.woerter.filter(([k])=>t.includes(k.toLowerCase()));if(!o.woerter.length)delete o.woerter}
   return o}
 async function senden(){const nr=++L.sendeNr;L.senden=true;
   const f=folie(),t=teil();
@@ -103,7 +110,7 @@ async function senden(){const nr=++L.sendeNr;L.senden=true;
   catch(e){document.body.classList.add("lw-offline");setTimeout(()=>{if(nr===L.sendeNr)senden()},1500)}}
 
 /* ---------- Weiter / Zurück ---------- */
-async function weiter(){clearTimeout(L.autoT);L.autoT=null;L.gross=null;L.ende=0;
+async function weiter(){if(L.bereit)return;clearTimeout(L.autoT);L.autoT=null;L.gross=null;L.ende=0;
   if(L.fi>=L.folien.length)return;
   const f=folie();
   if(f&&istOffen()&&gewertet(f)&&!L.gewertet[L.fi]){L.gewertet[L.fi]=1;
@@ -111,9 +118,18 @@ async function weiter(){clearTimeout(L.autoT);L.autoT=null;L.gross=null;L.ende=0
     Ton.richtig()}
   if(L.fi>=0&&L.ti<teile(f).length-1)L.ti++;
   else{L.fi++;L.ti=0;if(L.fi<L.folien.length&&gewertet(folie())&&L.gewertet[L.fi])L.ti=1}
+  if(L.fi<L.folien.length&&teil()==="offen"&&gewertet(folie())){merken();return countdown()}
   if(L.fi<L.folien.length&&teil()==="offen")Ton.gong();else Ton.plopp();
   merken();zeichnen();await senden()}
-async function zurueck(){clearTimeout(L.autoT);L.autoT=null;L.gross=null;L.ende=0;if(L.fi<0)return;
+/* 3-2-1-LOS vor jeder Runde mit Punkten (wie die Kämpfe in den Info-Apps): Leinwand und Handys machen sich bereit */
+function countdown(){L.bereit=true;zeichnen();senden();
+  const z=$h("#cdZahl"),ring=$h("#cdRing"),box=$h("#countdown");
+  const zeig=(t,los)=>{if(!L.bereit||!z)return;z.textContent=t;z.className="lw-cd-zahl"+(los?" los":"");void z.offsetWidth;z.classList.add("pop");
+    ring.classList.remove("pop");void ring.offsetWidth;ring.classList.add("pop");box.style.setProperty("--zf",los?"#3fb27f":["#e2b04a","#e08a2e","#c8553d"][t-1]);los?Ton.gong():Ton.tick()};
+  L.cdT=[1200,2200,3200].map((ms,i)=>setTimeout(()=>zeig(3-i),ms));
+  L.cdT.push(setTimeout(()=>zeig("LOS",true),4200));
+  L.cdT.push(setTimeout(()=>{if(!L.bereit)return;L.bereit=false;zeichnen();senden()},4800))}
+async function zurueck(){if(L.bereit){L.bereit=false;(L.cdT||[]).forEach(clearTimeout)}clearTimeout(L.autoT);L.autoT=null;L.gross=null;L.ende=0;if(L.fi<0)return;
   const f=folie();
   if(L.fi>=L.folien.length){L.fi=L.folien.length-1;L.ti=teile(folie()).length-1}
   else if(L.ti>0&&!(gewertet(f)&&L.gewertet[L.fi]&&L.ti===1))L.ti--;
@@ -150,7 +166,7 @@ function zeichnen(){
   const punkte=L.folien.map((x,i)=>`<i class="${i<L.fi?"vorbei":i===L.fi?"jetzt":""}"></i>`).join("");
   app.innerHTML=`<header class="lw-kopf">
       <span class="h-marke lw-marke">${HQ_LOGO}<span>Samstagsrunde</span></span>
-      <span class="lw-kopf-titel">${hEsc(L.abend.titel)}</span>
+      <div class="lw-kopf-mitte">${kopfMitte(f)}</div>
       <div class="lw-mitmach ${L.fi<0?"versteckt":""}"><div class="lw-mini-qr">${hqQr(MITMACH_URL+"?c="+L.code)}</div><div><small>Mitmachen</small><b>${L.code.slice(0,2)} ${L.code.slice(2)}</b></div><span class="lw-anzahl" id="anzahl">${HQ_IC.person}<b>0</b></span></div>
     </header>
     <main class="lw-buehne" id="buehne">${fertig?endeHtml():L.fi<0?wartenHtml():folieHtml(f)}</main>
@@ -163,11 +179,22 @@ function zeichnen(){
       ${fertig?"":`<button class="h-knopf lw-weiter" id="weiterKnopf">${knopfText()} ${HQ_IC.weiter}</button>`}
     </footer>
     ${L.notizen&&f&&!fertig&&(f.b.heft||f.b.pruefen)?`<aside class="lw-notiz"><b>Für die Moderation</b>${f.b.heft?`<p>${hEsc(f.b.heft)}</p>`:""}${notizTeil(f)}</aside>`:""}
-    <div class="lw-offline-hinweis">Verbindung weg, versuche es weiter …</div>`;
+    <div class="lw-offline-hinweis">Verbindung weg, versuche es weiter …</div>
+    ${L.bereit?`<div class="lw-countdown" id="countdown"><p class="h-eyebrow">${f.art==="quiz"?hEsc(f.b.titel||"Quiz")+" · Frage "+(f.nr+1)+" von "+f.von:"Wer bin ich? · Runde "+(f.nr+1)+" von "+f.von}</p>
+      <h1>Handys bereit?</h1><div class="lw-cd-buehne"><div class="lw-cd-ring" id="cdRing"></div><b class="lw-cd-zahl" id="cdZahl"></b></div>
+      <p class="lw-cd-tipp">${f.art==="werbinich"?"Hinweise kommen nach und nach. Wer früh richtig tippt, bekommt mehr Punkte.":"Schnell und richtig bringt die meisten Punkte."}</p></div>`:""}`;
   $h("#zurKnopf").onclick=zurueck;$h("#weiterKnopf")&&($h("#weiterKnopf").onclick=weiter);
   $h("#notizKnopf").onclick=()=>{L.notizen=!L.notizen;zeichnen()};
   $h("#beendenKnopf").onclick=()=>{if(confirmLeise())return};
+  /* Wort-Karten nur für Wörter, die gerade wirklich zu sehen sind */
+  const bt=($h("#buehne")?.innerText||"").toLowerCase();
+  app.querySelectorAll(".lw-wkarte").forEach(k=>{if(!bt.includes(k.querySelector("b").textContent.toLowerCase()))k.remove()});
+  const wkb=app.querySelector(".lw-wk");if(wkb&&!wkb.children.length){if(app.querySelector(".lw-jetzt"))wkb.remove();else wkb.outerHTML=`<span class="lw-kopf-titel">${hEsc(L.abend.titel)}</span>`}
   schalterVerbinden();verbinden();live()}
+const HANDY_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+function kopfMitte(f){const wk=f&&L.fi<L.folien.length&&f.woerter?.length&&!(f.art==="werbinich"&&istOffen())&&!L.bereit?`<div class="lw-wk">${f.woerter.map(k=>`<span class="lw-wkarte"><b>${hEsc(k)}</b>${hEsc(L.abend.woerter[k])}</span>`).join("")}</div>`:"";
+  if(f&&L.fi<L.folien.length&&istOffen()&&!L.bereit)return `<span class="lw-jetzt">${HANDY_IC}Jetzt am Handy antworten</span>${wk}`;
+  return wk||`<span class="lw-kopf-titel">${hEsc(L.abend.titel)}</span>`}
 function notizTeil(f){const t=teil();
   if(f.art==="quiz")return `<p>Richtig: <b>${hEsc(f.q.a[f.q.r])}</b></p>`;
   if(f.art==="werbinich")return `<p>Richtig: <b>${hEsc(f.b.a[f.b.r])}</b></p>`;
@@ -184,7 +211,7 @@ function felder(a,{richtig=null,vert=null,klein=false}={}){const sum=vert?Object
     <span class="bu">${HQ_FELD[k].b}</span><span class="tx">${hEsc(t)}</span>${vert?`<span class="lw-feld-n">${vert[k]||0}</span>`:""}${richtig===k?`<span class="ok">${HQ_IC.haken}</span>`:""}</div>`).join("")}</div>`}
 function balken(a){return `<div class="lw-balken" id="balken">${a.map((t,k)=>`<div class="lw-b-zeile"><span class="lw-b-name"><span class="bu" style="background:${HQ_FELD[k].c};color:${HQ_FELD[k].t}">${HQ_FELD[k].b}</span>${hEsc(t)}</span>
   <span class="lw-b-spur"><i style="background:${HQ_FELD[k].c}" data-k="${k}"></i></span><b class="lw-b-wert" data-w="${k}">0</b></div>`).join("")}</div>`}
-const zaehler=(txt="Antworten")=>`<div class="lw-zaehler"><b id="antw">0</b><span>${txt}</span></div>`;
+const zaehler=(txt="haben geantwortet")=>`<div class="lw-zaehler"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="spur"/><circle cx="20" cy="20" r="16" class="voll" id="antwRing"/></svg><span><b id="antw">0</b> von <b id="antwVon">0</b> ${txt}</span></div>`;
 function wartenHtml(){return `<div class="lw-warten">
   <div class="lw-w-links"><p class="h-eyebrow">Heute in der Samstagsrunde</p><h1>${hEsc(L.abend.titel)}</h1>
     <ol class="lw-schritte"><li>Handy-Kamera auf den Code halten</li><li>Spitzname und Zeichen wählen</li><li>Fertig, du bist dabei</li></ol>
@@ -198,18 +225,18 @@ function folieHtml(f){const b=f.b,t=teil();
   case"umfrage":return `<div class="lw-frage-box"><p class="h-eyebrow">Umfrage</p><h1 class="lw-frage">${hEsc(b.f)}</h1>
       ${t==="offen"?`${felder(b.a)}${zaehler()}`:`${balken(b.a)}${b.danach?`<p class="lw-danach">${hEsc(b.danach)}</p>`:""}`}</div>`;
   case"wort":return `<div class="lw-frage-box"><p class="h-eyebrow">${t==="offen"?"Tippt ein Wort ins Handy":"Eure Wörter"}</p><h1 class="lw-frage">${hEsc(b.f)}</h1>
-      <div class="lw-wolke" id="wolke"><p class="lw-leer">Die ersten Wörter erscheinen gleich …</p></div>${t==="offen"?zaehler("Wörter"):""}<p class="lw-tipp">Wort antippen, um es auszublenden.</p></div>`;
+      <div class="lw-wolke" id="wolke"><p class="lw-leer">Die ersten Wörter erscheinen gleich …</p></div>${t==="offen"?zaehler("haben ein Wort geschickt"):""}<p class="lw-tipp">Wort antippen, um es auszublenden.</p></div>`;
   case"impuls":{const k=b.karten[L.ti];return `<div class="lw-impuls"><div class="lw-i-kopf"><p class="h-eyebrow">${hEsc(b.titel)}</p><span class="lw-i-nr">${L.ti+1} / ${b.karten.length}</span></div>
       <article class="lw-karte" style="animation:h-rein .5s both"><h1>${hEsc(k.kopf)}</h1><p class="lw-i-text">${hEsc(k.text)}</p>
       ${k.arabisch?`<p class="h-arab lw-i-arab">${hEsc(k.arabisch)}</p>`:""}${k.zitat?`<blockquote class="lw-zitat">„${hEsc(k.zitat)}“</blockquote>`:""}${k.quelle?`<p class="h-quelle">${hEsc(k.quelle)}</p>`:""}</article></div>`}
   case"werbinich":{const of=t==="offen";return `<div class="lw-wbi"><div class="lw-wbi-kopf"><p class="h-eyebrow">Wer bin ich? · ${f.nr+1} von ${f.von}</p>${of?`<span class="lw-uhr" id="uhr"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="spur"/><circle cx="20" cy="20" r="17" class="rest" id="uhrRing"/></svg><b id="uhrZahl"></b></span>`:""}</div>
       <div class="lw-wbi-mitte"><div class="lw-wbi-person ${of?"":"enthuellt"}">${of?`<svg viewBox="0 0 100 120" class="lw-silhouette"><circle cx="50" cy="40" r="24"/><path d="M8 118c0-26 19-44 42-44s42 18 42 44z"/><text x="50" y="50" text-anchor="middle">?</text></svg><p>Früh tippen bringt mehr Punkte</p>`
-        :`<p class="h-eyebrow">Das war</p><h1>${hEsc(b.wer.name)}</h1><p class="lw-jahre">${hEsc(b.wer.jahre)}</p><p>${hEsc(b.wer.satz)}</p>`}</div>
+        :`<span class="lw-stempel">Gelöst</span><p class="h-eyebrow">Das war</p><h1>${hEsc(b.wer.name)}</h1><p class="lw-jahre">${hEsc(b.wer.jahre)}</p><p>${hEsc(b.wer.satz)}</p>`}</div>
       <ol class="lw-hinweise" id="hinweise">${b.hinweise.map((h,i)=>`<li data-i="${i}" class="${of?"zu":"auf"}"><span class="nr">${i+1}</span><span class="tx">${hEsc(h)}</span><span class="schloss">Hinweis ${i+1} kommt gleich</span></li>`).join("")}</ol></div>
       ${felder(b.a,of?{klein:true}:{richtig:b.r,vert:(L.board||{}).verteilung,klein:true})}${of?zaehler():""}</div>`}
   case"geschichte":{let inh="";
     if(t==="szene")inh=`<article class="lw-karte lw-szene">${b.szene.map((p,i)=>`<p style="animation:h-rein .6s ${i*.5}s both">${hEsc(p)}</p>`).join("")}</article>`;
-    else if(t==="offen")inh=`<h1 class="lw-frage">${hEsc(b.f)}</h1>${felder(b.a)}${zaehler("Stimmen")}`;
+    else if(t==="offen")inh=`<h1 class="lw-frage">${hEsc(b.f)}</h1>${felder(b.a)}${zaehler("haben abgestimmt")}`;
     else if(t==="ergebnis")inh=`<h1 class="lw-frage">${hEsc(b.f)}</h1>${balken(b.a)}`;
     else if(t==="gespraech")inh=`<h1 class="lw-frage">Lasst uns reden</h1><ul class="lw-gespraech">${b.gespraech.map((g,i)=>`<li style="animation:h-rein .5s ${i*.15}s both">${HQ_IC.sprech}<span>${hEsc(g)}</span></li>`).join("")}</ul>`;
     else inh=`<article class="lw-karte lw-aufl"><h1>${hEsc(b.aufloesung.kopf)}</h1><p class="lw-i-text">${hEsc(b.aufloesung.text)}</p>${b.aufloesung.quelle?`<p class="h-quelle">${hEsc(b.aufloesung.quelle)}</p>`:""}</article>`;
@@ -247,7 +274,8 @@ function verbinden(){
 /* ---------- Live-Teile (jede Sekunde) ---------- */
 function live(){const b=L.board;if(!b||!app.querySelector(".lw-kopf"))return;
   const an=$h("#anzahl b");if(an)an.textContent=b.spieler.length;
-  const antw=$h("#antw");if(antw)antw.textContent=b.antworten;
+  const antw=$h("#antw");if(antw){antw.textContent=b.antworten;$h("#antwVon").textContent=b.spieler.length;
+    $h("#antwRing").style.strokeDashoffset=(100.5*(1-(b.spieler.length?Math.min(1,b.antworten/b.spieler.length):0))).toFixed(1)}
   const namen=$h("#namen");if(namen){const da=new Set([...namen.children].map(c=>c.dataset.id));
     b.spieler.forEach(s=>{if(da.has(s.id))return;const c=document.createElement("button");c.className="lw-name";c.dataset.id=s.id;c.title="Antippen zum Entfernen";
       c.innerHTML=hZeichen(s.figur,34)+`<span>${hEsc(s.name)}</span>`;c.onclick=async()=>{c.remove();try{L.board=await hqRpc("runde_raus",{p_code:L.code,p_key:L.key,p_id:s.id})}catch(e){}};namen.appendChild(c);Ton.plopp()});
@@ -262,9 +290,9 @@ function live(){const b=L.board;if(!b||!app.querySelector(".lw-kopf"))return;
     wolke.innerHTML=w.slice(0,40).map((x,i)=>`<button data-t="${hEsc(x.t)}" class="${alt.has(x.t.toLowerCase())?"":"neu"}" style="font-size:${(1.1+1.9*(x.n/max)).toFixed(2)}em;color:${["var(--gold)","var(--text)","#5fc4b6","#e58a6f","#9aa6ff"][i%5]}">${hEsc(x.t)}${x.n>1?`<sup>${x.n}</sup>`:""}</button>`).join("")}}
   const fr=$h("#fragen");if(fr){const q=b.fragen||[];if(q.length){fr.innerHTML=q.map(x=>`<div class="lw-fk" data-id="${x.id}"><p>${hEsc(x.t)}</p><button class="lw-ic klein" data-aus="${x.id}" title="Ausblenden">${HQ_IC.aus}</button></div>`).join("")}
     const g=$h("#grossFrage"),gq=q.find(x=>x.id===L.gross);if(g){g.hidden=!gq;if(gq)g.innerHTML=`<p class="h-eyebrow">Frage aus der Runde</p><h1>${hEsc(gq.t)}</h1><small>Tippen zum Schließen</small>`}}
-  const rang=$h("#rang");if(rang&&!rang.children.length){rang.innerHTML=b.spieler.slice(0,6).map((s,i)=>`<li style="animation:h-rein .5s ${(5-Math.min(i,5))*.25}s both"><span class="pl">${i+1}</span>${hZeichen(s.figur,46)}<span class="nm">${hEsc(s.name)}</span><b>${s.punkte}</b></li>`).join("")||`<p class="lw-leer">Noch keine Punkte.</p>`}
+  const rang=$h("#rang");if(rang&&!rang.children.length){rang.innerHTML=b.spieler.slice(0,6).map((s,i)=>`<li style="animation:h-rein .5s ${(5-Math.min(i,5))*.25}s both"><span class="pl">${i+1}</span>${hZeichen(s.figur,46)}<span class="nm">${hEsc(s.name)}</span>${s.letzte?`<span class="lw-plus">+${s.letzte}</span>`:""}<b>${s.punkte}</b></li>`).join("")||`<p class="lw-leer">Noch keine Punkte.</p>`}
   const pod=$h("#podest");if(pod&&!pod.children.length&&b.spieler.length){const t=b.spieler.slice(0,3),ord=[1,0,2].filter(i=>t[i]);
-    pod.innerHTML=ord.map(i=>`<div class="lw-pod p${i+1}" style="animation:h-pop .6s ${[.8,1.6,0][i]}s both">${i===0?`<span class="lw-krone">${HQ_IC.krone}</span>`:""}${hZeichen(t[i].figur,i===0?110:84)}<b>${hEsc(t[i].name)}</b><span>${t[i].punkte} Punkte</span><div class="lw-sockel">${i+1}</div></div>`).join("")}
+    pod.innerHTML=ord.map(i=>`<div class="lw-pod p${i+1}" style="animation:h-pop .6s ${[.8,1.6,0][i]}s both">${i===0?`<span class="lw-krone">${HQ_IC.krone}</span>`:""}<span class="lebt">${hZeichen(t[i].figur,i===0?110:84)}</span><b>${hEsc(t[i].name)}</b><span>${t[i].punkte} Punkte</span><div class="lw-sockel">${i+1}</div></div>`).join("")}
   const wb=$h("#hinweise");if(wb&&istOffen())hinweiseZeigen();
   const wk=$h("#weiterKnopf");if(wk){const txt=knopfText()+" "+HQ_IC.weiter;if(wk.innerHTML!==txt)wk.innerHTML=txt}}
 function hinweiseZeigen(){if(!L.ende)return;const f=folie(),b=f.b,d=(b.dauer||60)*1000,rest=Math.max(0,L.ende-performance.now());

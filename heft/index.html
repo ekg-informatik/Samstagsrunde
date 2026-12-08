@@ -60,8 +60,9 @@ hqAbendeLaden("../").then(()=>{const id=new URL(location.href).searchParams.get(
   $h("#heft").innerHTML=`<div class="kopf"><span class="h-marke">${HQ_LOGO}Samstagsrunde · Moderationsheft</span><button class="knopf" onclick="print()">${HQ_IC.druck}Drucken</button></div>`+
   ab.map(a=>`<h1>${hEsc(a.titel)}</h1><p class="unter">${hEsc(a.untertitel||"")} · ${hEsc(a.dauer||"")}</p>
     ${a.geprueft?"":`<p class="warn">Inhalte noch nicht geprüft. Bitte vor dem Abend alle roten „Bitte prüfen“-Stellen von jemandem mit Wissen ansehen lassen.</p>`}
-    <div class="block"><b>So läuft es:</b> Laptop an den Beamer, <b>…/Samstagsrunde/leinwand/</b> öffnen, Thema starten. Alle scannen den QR-Code. Weiter mit Leertaste oder Pfeil rechts, zurück mit Pfeil links. Taste N blendet die Notizen auf der Leinwand ein (sieht das Publikum mit), F ist Vollbild.</div>
-    ${a.bloecke.map(block).join("")}`).join("")});
+    <div class="block"><b>So läuft es:</b> Laptop an den Beamer, <b>…/Samstagsrunde/leinwand/</b> öffnen, Thema starten. Alle scannen den QR-Code. Vor jeder Quiz- und Wer-bin-ich-Runde zählt die Leinwand 3-2-1 herunter, damit alle bereit sind. Weiter mit Leertaste oder Pfeil rechts, zurück mit Pfeil links. Taste N blendet die Notizen auf der Leinwand ein (sieht das Publikum mit), F ist Vollbild.</div>
+    ${a.bloecke.map(block).join("")}
+    ${a.woerter?`<section class="block"><h2><small>Wort-Karten</small></h2><p>Diese Erklärungen erscheinen automatisch auf Leinwand und Handy, wenn das Wort zum ersten Mal vorkommt.</p><ul>${Object.entries(a.woerter).map(([k,v])=>`<li><b>${hEsc(k)}:</b> ${hEsc(v)}</li>`).join("")}</ul></section>`:""}`).join("")});
 </script>
 </body>
 </html>

@@ -67,6 +67,7 @@ const hoeren=(kopf,text)=>`<div class="hd-mitte"><div class="hd-ohr">${HQ_IC.spr
 const HILFE=[["Telefonseelsorge","0800 111 0 111","0800 111 0 111"],["Muslimisches Seelsorgetelefon","030 443 509 821","030443509821"],["Nummer gegen Kummer","116 111","116111"]];
 const hilfe=()=>`<div class="hd-hilfe"><p><b>Wenn es dir nicht gut geht:</b> Hier kannst du anonym und kostenlos reden.</p>${HILFE.map(h=>`<a href="tel:${h[2].replace(/\s/g,"")}">${HQ_IC.telefon}<span>${hEsc(h[0])}<b>${h[1]}</b></span></a>`).join("")}</div>`;
 
+const wk=i=>i&&i.woerter?.length?`<div class="hd-wk">${i.woerter.map(([k,v])=>`<p><b>${hEsc(k)}</b> ${hEsc(v)}</p>`).join("")}</div>`:"";
 function zeichnen(){const s=H.s;if(!s)return;
   if(H.lokal&&H.lokal.nr!==s.schritt)H.lokal=null;
   const i=s.inhalt||{},wahl=s.wahl!=null?s.wahl:(H.lokal?.k??null),text=s.text??H.lokal?.t??null;
@@ -76,14 +77,14 @@ function zeichnen(){const s=H.s;if(!s)return;
   if(gross===H.gross&&feld&&feld.value.trim())return;H.gross=gross;H.schl=schl;
   const art=s.art,of=s.phase==="offen";let inhalt="",fb=true;
   if(H.fragebox)inhalt=frageboxHtml(s);
-  else if(s.phase==="warten")inhalt=`<div class="hd-mitte"><div class="hd-gross-z">${hZeichen(s.figur||H.zeichen,140)}</div><h1>Du bist dabei!</h1><p>Gleich geht es los. Schau nach vorne.</p><p class="hd-leise">${s.anzahl} ${s.anzahl===1?"Person ist":"Leute sind"} schon da.</p></div>`;
-  else if(s.phase==="ende")inhalt=`<div class="hd-mitte"><p class="h-eyebrow">Danke fürs Mitmachen</p><div class="hd-gross-z">${s.platz===1?`<span class="hd-krone">${HQ_IC.krone}</span>`:""}${hZeichen(s.figur||H.zeichen,130)}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p class="hd-plus">${s.punkte} Punkte</p><p>Bis nächsten Samstag, ${hEsc(s.name)}!</p></div>`;
+  else if(s.phase==="warten")inhalt=`<div class="hd-mitte"><div class="hd-gross-z lebt">${hZeichen(s.figur||H.zeichen,140)}</div><h1>Du bist dabei!</h1><p>Gleich geht es los. Schau nach vorne.</p><p class="hd-leise">${s.anzahl} ${s.anzahl===1?"Person ist":"Leute sind"} schon da.</p></div>`;
+  else if(s.phase==="ende")inhalt=`<div class="hd-mitte"><p class="h-eyebrow">Danke fürs Mitmachen</p><div class="hd-gross-z lebt">${s.platz===1?`<span class="hd-krone">${HQ_IC.krone}</span>`:""}${hZeichen(s.figur||H.zeichen,130)}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p class="hd-plus">${s.punkte} Punkte</p><p>Bis nächsten Samstag, ${hEsc(s.name)}!</p></div>`;
   else switch(art){
     case"titel":inhalt=hoeren("Heute",i.titel);break;
     case"umfrage":case"geschichte":
-      if(art==="geschichte"&&i.teil==="szene"){inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.titel)}</p>${(i.szene||[]).map(p=>`<p>${hEsc(p)}</p>`).join("")}<p class="hd-leise">Gleich stimmt ihr ab.</p></div>`;break}
+      if(art==="geschichte"&&i.teil==="szene"){inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.titel)}</p>${(i.szene||[]).map(p=>`<p>${hEsc(p)}</p>`).join("")}${wk(i)}<p class="hd-leise">Gleich stimmt ihr ab.</p></div>`;break}
       if(art==="geschichte"&&i.teil==="gespraech"){inhalt=`<div class="hd-text"><p class="h-eyebrow">Lasst uns reden</p>${(i.gespraech||[]).map(g=>`<p class="hd-gfrage">${hEsc(g)}</p>`).join("")}</div>`;break}
-      if(art==="geschichte"&&i.teil==="aufloesung"){inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.aufloesung.kopf)}</p><p>${hEsc(i.aufloesung.text)}</p>${i.aufloesung.quelle?`<p class="h-quelle">${hEsc(i.aufloesung.quelle)}</p>`:""}</div>`;break}
+      if(art==="geschichte"&&i.teil==="aufloesung"){inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.aufloesung.kopf)}</p><p>${hEsc(i.aufloesung.text)}</p>${i.aufloesung.quelle?`<p class="h-quelle">${hEsc(i.aufloesung.quelle)}</p>`:""}${wk(i)}</div>`;break}
       if(of&&wahl==null)inhalt=`<div class="hd-frage"><p class="h-eyebrow">${art==="umfrage"?"Umfrage":"Du entscheidest"}</p><p class="hd-frage-text">${hEsc(i.f)}</p>${antwortKnoepfe(i.a)}</div>`;
       else if(of)inhalt=`<div class="hd-mitte"><p class="h-eyebrow">Deine Stimme ist drin</p>${gewaehlt(i.a,wahl)}<p class="hd-leise">Das Ergebnis kommt gleich auf die Leinwand.</p></div>`;
       else inhalt=`<div class="hd-frage"><p class="h-eyebrow">Ergebnis</p><p class="hd-frage-text">${hEsc(i.f)}</p>${balken(i.a,s.verteilung)}${i.danach?`<p class="hd-danach">${hEsc(i.danach)}</p>`:""}</div>`;
@@ -93,18 +94,19 @@ function zeichnen(){const s=H.s;if(!s)return;
         <div class="hd-eingabe"><input id="wort" maxlength="24" autocomplete="off" placeholder="Dein Wort" enterkeyhint="send"><button class="h-knopf" id="wortLos">Senden</button></div><p class="hd-meldung" id="wortFehl" hidden></p></div>`;
       else inhalt=`<div class="hd-mitte"><div class="hd-ok">${HQ_IC.haken}</div><h1>${text?`„${hEsc(text)}“`:"Fertig"}</h1><p class="hd-leise">${text?"Dein Wort steht jetzt an der Leinwand.":"Schau auf die Leinwand."}</p></div>`;
       break;
-    case"impuls":inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.titel)} · ${i.nr+1}/${i.von}</p><h2>${hEsc(i.kopf)}</h2>${i.arabisch?`<p class="h-arab hd-arab">${hEsc(i.arabisch)}</p>`:""}${i.zitat?`<blockquote>„${hEsc(i.zitat)}“</blockquote>`:""}${i.quelle?`<p class="h-quelle">${hEsc(i.quelle)}</p>`:""}<p class="hd-leise">Hör zu, was vorne gesagt wird.</p></div>`;break;
+    case"impuls":inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.titel)} · ${i.nr+1}/${i.von}</p><h2>${hEsc(i.kopf)}</h2>${i.arabisch?`<p class="h-arab hd-arab">${hEsc(i.arabisch)}</p>`:""}${i.zitat?`<blockquote>„${hEsc(i.zitat)}“</blockquote>`:""}${i.quelle?`<p class="h-quelle">${hEsc(i.quelle)}</p>`:""}${wk(i)}<p class="hd-leise">Hör zu, was vorne gesagt wird.</p></div>`;break;
     case"werbinich":case"quiz":{const wbi=art==="werbinich";
+      if(i.teil==="bereit"){inhalt=`<div class="hd-mitte hd-bereit"><p class="h-eyebrow">${hEsc(i.titel)} · ${wbi?"Runde":"Frage"} ${i.nr+1} von ${i.von}</p><div class="hd-cd"><i></i><i></i><i></i></div><h1>Mach dich bereit!</h1><p class="hd-leise">${wbi?"Die Hinweise kommen nach und nach. Früh richtig tippen bringt mehr Punkte.":"Schnell und richtig bringt die meisten Punkte."}</p></div>`;fb=false;break}
       if(of&&wahl==null){inhalt=`<div class="hd-frage"><p class="h-eyebrow">${wbi?"Wer bin ich?":"Frage"} ${i.nr+1} von ${i.von}</p>${wbi?`<ol class="hd-hinweise" id="hinweise">${i.hinweise.map((h,n)=>`<li data-n="${n}" hidden>${hEsc(h)}</li>`).join("")}</ol>`:`<p class="hd-frage-text">${hEsc(i.f)}</p>`}
           <div class="hd-zeit"><i id="zeitbalken"></i></div>${antwortKnoepfe(i.a)}</div>`;fb=false}
       else if(of){inhalt=`<div class="hd-mitte">${gewaehlt(i.a,wahl)}<h1>Antwort ist drin!</h1><p class="hd-leise">Warte auf die anderen …</p><div class="hd-zeit klein"><i id="zeitbalken"></i></div></div>`;fb=false}
       else{const ok=s.ok,ohne=wahl==null,r=s.richtig;
-        inhalt=`<div class="hd-mitte hd-erg ${ok?"gut":"schlecht"}"><div class="hd-erg-sym">${ok?HQ_IC.haken:HQ_IC.kreuz}</div><h1>${ok?"Richtig!":ohne?"Zu spät":"Leider falsch"}</h1>
-          ${ok?`<p class="hd-plus">+${s.letzte} Punkte</p>${s.serie>=2?`<p class="hd-serie">${s.serie} richtig hintereinander</p>`:""}`:`<p>Richtig war:</p>${r!=null?gewaehlt(i.a,r):""}`}
+        inhalt=`<div class="hd-mitte hd-erg ${ok?"gut":"schlecht"}"><div class="hd-stempel"><span>${ok?"Richtig":ohne?"Zu spät":"Daneben"}</span>${ok?`<b>+${s.letzte}</b><small>Punkte</small>`:`<i>${HQ_IC.kreuz}</i>`}</div>
+          ${ok?`${s.serie>=2?`<p class="hd-serie">${s.serie} richtig hintereinander</p>`:""}`:`<p>Richtig war:</p>${r!=null?gewaehlt(i.a,r):""}`}
           ${wbi&&i.wer?`<p class="hd-wer"><b>${hEsc(i.wer.name)}</b> (${hEsc(i.wer.jahre)}): ${hEsc(i.wer.satz)}</p>`:""}${!wbi&&i.info?`<p class="hd-danach">${hEsc(i.info)}</p>`:""}
-          <p class="hd-platz">Platz <b>${s.platz}</b> von ${s.anzahl}</p></div>`}
+          <p class="hd-platz">Platz <b>${s.platz}</b> von ${s.anzahl}</p>${wk(i)}</div>`}
       break}
-    case"rangliste":inhalt=`<div class="hd-mitte"><p class="h-eyebrow">${hEsc(i.titel||"Zwischenstand")}</p><div class="hd-gross-z">${hZeichen(s.figur||H.zeichen,110)}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p class="hd-plus">${s.punkte} Punkte</p></div>`;break;
+    case"rangliste":inhalt=`<div class="hd-mitte"><p class="h-eyebrow">${hEsc(i.titel||"Zwischenstand")}</p><div class="hd-gross-z lebt">${hZeichen(s.figur||H.zeichen,110)}</div><h1>Platz ${s.platz} von ${s.anzahl}</h1><p class="hd-plus">${s.punkte} Punkte</p></div>`;break;
     case"fragen":inhalt=frageboxHtml(s,i);break;
     case"abschluss":inhalt=`<div class="hd-text hd-mitnehmen"><p class="h-eyebrow">${hEsc(i.kopf||"Zum Mitnehmen")}</p>${i.arabisch?`<p class="h-arab hd-arab">${hEsc(i.arabisch)}</p>`:""}<h2>„${hEsc(i.satz)}“</h2>${i.quelle?`<p class="h-quelle">${hEsc(i.quelle)}</p>`:""}${i.aufgabe?`<p class="hd-aufgabe">${hEsc(i.aufgabe)}</p>`:""}<p class="hd-leise">Mach ein Bildschirmfoto, dann hast du es dabei.</p></div>`;break;
     case"gespraech":inhalt=`<div class="hd-text"><p class="h-eyebrow">${hEsc(i.titel||"Gespräch")}</p><h2>${hEsc(i.frage)}</h2>${i.text?`<p>${hEsc(i.text)}</p>`:""}${i.hilfe?hilfe():""}</div>`;break;

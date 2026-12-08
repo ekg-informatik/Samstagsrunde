@@ -8,6 +8,20 @@ abend({
   untertitel:"Gelehrte, die Medizin, Mathematik, Optik und das Wissen über die Religion geprägt haben, und was das mit uns heute zu tun hat",
   dauer:"ca. 35–40 Minuten",
   geprueft:false,
+  /* Wort-Karten: erscheinen auf Leinwand und Handy dort, wo das Wort zum ersten Mal vorkommt */
+  woerter:{
+    "Sure":"Ein Kapitel des Korans. Der Koran hat 114 Suren.",
+    "Sahih Muslim":"Eine der beiden bekanntesten Sammlungen von Hadithen.",
+    "Hadith":"Überlieferter Ausspruch oder überlieferte Handlung des Propheten ﷺ.",
+    "Hidschra":"Die Auswanderung des Propheten ﷺ nach Medina im Jahr 622. Mit ihr beginnt die islamische Zeitrechnung.",
+    "Kalif":"Nachfolger des Propheten ﷺ als Oberhaupt der Muslime.",
+    "Rechtsschule":"Arabisch Madhhab: ein Weg, wie Gelehrte die Regeln des Islams aus Koran und Sunna ableiten.",
+    "Algorithmus":"Eine genaue Schritt-für-Schritt-Anleitung, nach der zum Beispiel ein Computer arbeitet.",
+    "Camera obscura":"Ein dunkler Kasten mit kleinem Loch. Durch das Loch entsteht innen ein Bild, auf dem Kopf.",
+    "Aristoteles":"Griechischer Gelehrter, lebte vor etwa 2300 Jahren.",
+    "Dua":"Ein persönliches Bittgebet zu Allah, in eigenen Worten.",
+    "Sadaqa":"Freiwillige Spende für Menschen, die etwas brauchen."
+  },
   bloecke:[
     {art:"titel",titel:"Wissen, das die Welt verändert hat",text:"Holt eure Handys raus: Heute macht ihr mit.",
       heft:"Begrüßen, kurz sagen: Heute gibt es keinen Vortrag, sondern ihr macht mit. Alle scannen den QR-Code oben rechts und wählen einen Spitznamen. Warten, bis die meisten drin sind."},

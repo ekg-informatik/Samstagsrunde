@@ -80,3 +80,20 @@ input:focus,textarea:focus{border-color:var(--gold)}
 .hd-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--gut);color:#fff;font-weight:800;padding:12px 18px;border-radius:999px;display:flex;gap:8px;align-items:center;z-index:9;animation:h-rein .3s both}
 .hd-toast svg{width:20px;height:20px}
 body.hd-offline::after{content:"Verbindung weg, versuche es weiter …";position:fixed;top:10px;left:50%;transform:translateX(-50%);background:var(--terra);color:#fff;font-weight:800;padding:8px 14px;border-radius:999px;z-index:9;font-size:14px}
+/* aus den Info-Apps: Stempel, Bereit-Countdown, Wort-Karten, atmende Zeichen */
+.hd-stempel{position:relative;width:150px;height:150px;border-radius:50%;border:5px solid currentColor;color:var(--gut);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 0 0 6px var(--grund),0 0 0 8px currentColor;transform:rotate(-9deg);animation:h-stempel .55s cubic-bezier(.2,1.6,.4,1) both;margin-bottom:8px}
+.hd-erg.schlecht .hd-stempel{color:var(--schlecht)}
+.hd-stempel span{font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:14px}
+.hd-stempel b{font-family:var(--titel);font-size:38px;line-height:1.05}
+.hd-stempel small{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.hd-stempel i{width:46px;height:46px;margin-top:4px}.hd-stempel i svg{width:100%;height:100%}
+.hd-cd{position:relative;width:150px;height:150px;margin:10px 0}
+.hd-cd i{position:absolute;inset:0;border-radius:50%;border:6px solid var(--gold);opacity:0;animation:hd-welle 1.5s ease-out infinite}
+.hd-cd i:nth-child(2){animation-delay:.5s}.hd-cd i:nth-child(3){animation-delay:1s}
+@keyframes hd-welle{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.hd-wk{display:flex;flex-direction:column;gap:6px;margin-top:4px;text-align:left;width:100%}
+.hd-wk p{margin:0;background:var(--karte);border-left:4px solid #7fc8bd;border-radius:0 10px 10px 0;padding:8px 10px;font-size:14px;line-height:1.35;color:var(--leise)}
+.hd-wk b{color:var(--text);display:block;font-size:15px}
+.lebt{display:inline-block;animation:h-atmen 2.6s ease-in-out infinite;transform-origin:50% 85%}
+.hd-mitte .hd-gross-z:has(.hd-krone){margin-top:44px}
