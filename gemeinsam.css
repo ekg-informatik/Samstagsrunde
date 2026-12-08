@@ -11,7 +11,7 @@
   --text:#f6efe2;--leise:#b8c4c9;--gold:#e2b04a;--gold2:#f3d48b;--tuerkis:#2a9d8f;--terra:#c8553d;--indigo:#5866c9;
   --gut:#3fb27f;--schlecht:#d8584a;
   --muster-farbe:%23e2b04a;--muster-deckung:.07;
-  --titel:"Fraunces",Georgia,"Times New Roman",serif;--schrift:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--arab:"Amiri","Geeza Pro","Noto Naskh Arabic",serif;
+  --titel:"Fraunces",Georgia,"Times New Roman",serif,"Amiri";--schrift:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif,"Amiri";--arab:"Amiri","Geeza Pro","Noto Naskh Arabic",serif;
   --rund:18px;
 }
 .hell{--grund:#f5ede0;--grund2:#efe3d0;--karte:#fffaf1;--karte2:#00000008;--linie:#1b14061f;--text:#1c2a33;--leise:#5b6a72;--gold:#b9821c;--gold2:#8a5d0c;--muster-deckung:.09}
@@ -44,7 +44,7 @@ button:disabled{opacity:.5;cursor:default}
 .h-feld .bu{flex:none;width:1.9em;height:1.9em;border-radius:10px;display:grid;place-items:center;background:#ffffff38;font-family:var(--titel);font-size:1.05em}
 .h-feld .tx{flex:1;overflow-wrap:break-word;hyphens:auto}
 .h-feld.weg{opacity:.28;filter:grayscale(.7)}
-.h-feld .ok{position:absolute;right:-.5em;top:-.5em;width:2.1em;height:2.1em;border-radius:50%;background:#fff;color:var(--gut);display:grid;place-items:center;box-shadow:0 3px 10px #0005}
+.h-feld .ok{position:absolute;left:-.6em;top:-.6em;width:2.1em;height:2.1em;border-radius:50%;background:#fff;color:var(--gut);display:grid;place-items:center;box-shadow:0 3px 10px #0005}
 .h-feld .ok svg{width:65%;height:65%}
 @keyframes h-rein{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes h-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}

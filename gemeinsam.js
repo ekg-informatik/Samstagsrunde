@@ -75,7 +75,7 @@ const HQ_IC={
 const HQ_LOGO='<svg class="h-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><rect x="9" y="9" width="22" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="3" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>';
 
 /* ---------- Spitznamen und freie Texte: kurze Sperrliste, den Rest blendet die Moderation aus ---------- */
-const HQ_SPERRE=["arsch","fick","fuck","hure","hurensohn","nazi","hitler","wichser","spast","behindert","schlampe","penis","vagina","sex","nutte","bitch","schwuchtel","fotze","kacke","scheiß","scheiss","missgeburt","porno","orospu","siktir","amk","amina","kahpe","pic","yarrak","sharmuta","kuffar","kafir","terror"];
+const HQ_SPERRE=["arsch","fick","fuck","hure","hurensohn","nazi","hitler","wichser","spast","behindert","schlampe","penis","vagina","sex","nutte","bitch","schwuchtel","fotze","kacke","scheiß","scheiss","missgeburt","porno","orospu","siktir","amk","kahpe","yarrak","sharmuta"];
 function hqTextOk(n){const s=String(n).toLowerCase().normalize("NFKD").replace(/[^a-zäöüß0-9 ]/g,"");
   const w=s.split(/\s+/);return !HQ_SPERRE.some(x=>x.length<4?w.includes(x)||s.replace(/ /g,"")===x:s.replace(/ /g,"").includes(x))}
 
