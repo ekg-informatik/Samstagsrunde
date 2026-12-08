@@ -46,6 +46,7 @@ function auswahl(meldung){clearInterval(L.poll);
       <p class="h-eyebrow">Ein Abend zum Mitmachen</p>
       <h1>Welches Thema nehmt ihr heute?</h1>
       <p class="lw-a-text">Die Leinwand führt durch den Abend. Alle machen mit dem Handy mit, ohne Anmeldung.</p>
+      <p class="lw-handy-hinweis">Diese Seite ist für den Laptop am Beamer gedacht. Zum Mitmachen mit dem Handy einfach den QR-Code auf der Leinwand scannen oder <a href="../">hier den Code eingeben</a>.</p>
       ${meldung?`<p class="lw-meldung">${hEsc(meldung)}</p>`:""}
       <div class="lw-abende">${HQ_ABENDE.map(a=>`<article class="lw-abend">
         ${a.geprueft?"":`<span class="lw-pruef" title="Inhalte vor dem Abend prüfen lassen">noch nicht geprüft</span>`}
